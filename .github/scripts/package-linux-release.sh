@@ -18,14 +18,25 @@
 
 set -euo pipefail
 
-if [ "$#" -ne 2 ]; then
-  echo "Usage: $0 <install-dir> <archive-filename>" >&2
+if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
+  echo "Usage: $0 <install-dir> <archive-filename> [amd64|arm64]" >&2
   exit 1
 fi
 
 install_dir="$1"
 archive_filename="$2"
-package_name="vmangos-linux-amd64"
+architecture="${3:-amd64}"
+
+case "$architecture" in
+amd64 | arm64)
+  ;;
+*)
+  echo "Unsupported Linux release architecture: $architecture" >&2
+  exit 1
+  ;;
+esac
+
+package_name="vmangos-linux-$architecture"
 stage_parent="$PWD/bin/linux-release"
 package_dir="$stage_parent/$package_name"
 lib_dir="$package_dir/lib"
