@@ -2,6 +2,8 @@
 
 
 # Progressive Vanilla
+Progressive Vanilla focuses on preserving the distinct gameplay and content of each supported patch.
+
 This project is an independent continuation of the Elysium / LightsHope codebases, focused on delivering the most complete and accurate content progression system possible, including support for the patch appropriate game clients.
 
 ### Currently supported builds
