@@ -26,8 +26,36 @@ This project is an independent continuation of the Elysium / LightsHope codebase
 - Tools are great: Content creation should not require programming knowledge. We hope to eventually provide tools that allow for user-friendly editing of database scripts and content, with all data presented in human-readable form.
 
 ### Downloads
-- [![Development Release](https://github.com/vmangos/core/actions/workflows/development-release.yaml/badge.svg)](https://github.com/vmangos/core/releases/tag/latest) Latest development build (Linux AMD64 and ARM64, including 64-bit Raspberry Pi 4/5, macOS, and Windows)
+- [![Development Release](https://github.com/vmangos/core/actions/workflows/development-release.yaml/badge.svg)](https://github.com/vmangos/core/releases/tag/latest) Latest development build (Linux AMD64 and ARM64/AArch64, including Raspberry Pi 4/5 with a 64-bit OS, macOS, and Windows)
 - [![Development Database Dump](https://github.com/vmangos/core/actions/workflows/development-db-dump.yaml/badge.svg)](https://github.com/vmangos/core/releases/tag/db_latest) Latest MySQL 5.6 development database snapshot; no updates required
+
+### Build from source (Linux)
+
+The server can be built natively on Ubuntu for Linux AMD64 or ARM64/AArch64. Raspberry Pi 4/5 builds require a 64-bit operating system; a 32-bit OS cannot run the ARM64 binaries. On other Debian-based distributions, use the equivalent MySQL client development package if `libmysqlclient-dev` is unavailable.
+
+Install the build dependencies:
+
+```sh
+sudo apt update
+sudo apt install -y build-essential cmake libmysqlclient-dev libssl-dev zlib1g-dev
+```
+
+From the repository root, configure, compile, and install the server:
+
+```sh
+INSTALL_DIR="${INSTALL_DIR:-$PWD/_install}"
+
+cmake -S . -B build \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX="$INSTALL_DIR" \
+  -DBUILD_FOR_HOST_CPU=OFF
+cmake --build build --parallel "$(nproc)"
+cmake --install build
+```
+
+The build tree stays in `build/`; the installed binaries and supporting files go to `INSTALL_DIR`. To choose another target folder, set it before running the commands, for example `export INSTALL_DIR="$HOME/vmangos-target"`.
+
+`BUILD_FOR_HOST_CPU=OFF` avoids `-march=native`, keeping the ARM64 build suitable for both Raspberry Pi 4 and 5 instead of tying it to the CPU used to compile it. The installed executables are `$INSTALL_DIR/bin/mangosd` and `$INSTALL_DIR/bin/realmd`. Building the binaries does not set up the game database or server configuration.
 
 ### Useful Links
 - [Wiki](https://github.com/vmangos/wiki)
